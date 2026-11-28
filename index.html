@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Color Picker</title>
+        <style>
+            *{
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: sans-serif;
+            }
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: #0f0f0f;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="panel">
+            <div class="header">🎨Color Picker</div>
+            <div class="tabs">
+                <div class="tab active" data-tab="1"> Spectrum</div>
+                <div class="tab" data-tab="2"> Pick Color</div>
+                <div class="tab" data-tab="3"> Saved</div>
+            </div>
+            <div class="content active" id="tab1">
+                <div class="color-area" id="colorArea">
+                    <div class="dot" id="dot"></div>
+                </div>
+                <div class="hue" id="hue"></div>
+                <div class="code-box" id="hexbox">#ff0000</div>
+                <button class="btn" id="saveBtn">Save Color</button>
+            </div>
+            <div class="content" id="tab2">
+                <h3 class="pick-color-heading">pick color from website</h3>
+                <button class="btn" id="pickBtn">Pick Color</button>
+                <div class="code-box" id="eyeCode">NO color selected</div>
+            </div>
+            <div class="content" id="tab3">
+                <h3 style="margin-bottom: 12px;">Saved Colors</h3>
+                <div class="colors-grid" id="savedColors"></div>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
