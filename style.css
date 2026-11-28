@@ -18,6 +18,7 @@ height: 40.6rem;
 background: #1a1a1a;
 border-radius: hidden;
 box-shadow: 0 0 2.5px rgba(0, 0, 0,0.5);
+border-radius: 1rem;
 }
 .header {
 padding: 16px 20px;
@@ -40,4 +41,28 @@ border-bottom: 1px solid #2a2a2a;
     border-bottom: 3px solid transparent;
     font-weight: 600;
     transition: 0.2s;
+}
+.tab:hover {
+    color: #ccc;
+    background: #1d1d1d;
+}
+.content{
+    padding: 20px;
+    display: none;
+    color: #ddd;
+}
+.content.active{
+    display: block;
+}
+.color-area{
+    width: 100%;
+    height: 240px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent),
+    linear-gradient(to right, rgb(247, 3, 3), hsl(0, 93%, 42%));
+    position: relative;
+    cursor: crosshair;
+    border: 1px solid #333;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
 }
