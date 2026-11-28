@@ -32,6 +32,7 @@ body {
     display: flex;
     background: #151515;
     border-bottom: 1px solid #2a2a2a;
+    cursor: pointer;
 }
 .tab {
     flex: 1;
