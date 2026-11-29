@@ -71,10 +71,12 @@ document.getElementById("saveBtn").onclick= ()=> {
     saveGrid.appendChild(d);
 }
 document.getElementById("pickBtn").onclick=async()=> {
-    if (!window.EyeDropper) {
-        return alert("Not Supported");
+    try {
+        const tool = new EyeDropper();
+        const result = await tool.open();
+        document.getElementById("eyeCode").textContent = result.sRGBHex;
     }
-    const tool = new EyeDropper();
-    const result = await tool.open();
-    document.getElementById("eyeCode").textContent=result.sRGBHex;
-}
+    catch(err) {
+        console.log("EyeDropper Unavailable or canceled");
+    }
+};
