@@ -70,3 +70,11 @@ document.getElementById("saveBtn").onclick= ()=> {
     d.onclick= ()=>navigator.clipboard.writeText(hex);
     saveGrid.appendChild(d);
 }
+document.getElementById("pickBtn").onclick=async()=> {
+    if (!window.EyeDropper) {
+        return alert("Not Supported");
+    }
+    const tool = new EyeDropper();
+    const result = await tool.open();
+    document.getElementById("eyeCode").textContent=result.sRGBHex;
+}
