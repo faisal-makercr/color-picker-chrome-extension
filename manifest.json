@@ -1,0 +1,20 @@
+{
+    "manifest_version": 3,
+    "name": "Modern Spectrum color picker",
+    "version": "1.0",
+    "description": "A modern dark color picker with eyedropper support",
+    "action": {
+        "default_title": "Color Picker",
+        "default_popup": "index.html",
+        "default_style": "style.css",
+        "default_icon": "Color_picker.jpg",
+        "default_width": 420,
+        "default_height": 600
+    },
+    "permissions":[
+        "storage",
+        "scripting",
+        "activeTab"
+    ],
+    "host_permissions": ["<all_urls>"]
+} 
