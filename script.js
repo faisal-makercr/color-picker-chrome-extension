@@ -19,28 +19,29 @@ const hexBox=document.getElementById("hexBox");
 
 function hslToHex(h, s, l) {
     s/=100;
-    sl/100;
-    const k=n=>(n+h/30)%12;
-    const a=s*Math.min(1, 1-1);
-    const f=n=>l-a*Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n),1)));
+    l/100;
+    const k = n=> (n + h/30) % 12;
+    const a = s * Math.min(l, 1-l);
+    const f=n=> l - a * Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n),1)));
     return "#"+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
 }
 
 function updateColor() {
-    const hex=hslToHex(hue,sat,light);
-    hexBox.textContent=hex;
-    area.style.background= `linear-gradient(to top, black, transparent), liner-gradient(to right, hsl(${hue}, 100%, 50%), hsl(${hue}, 100%, 50%));`;
+    const hex=hslToHex(hue, sat, light);
+    hexBox.textContent = hex;
+    area.style.background= `linear-gradient(to top, black, transparent), linear-gradient(to right, hsl(${hue}, 100%, 50%), hsl(${hue}, 100%, 50%))`;
 }
-area.onmousdown=e=> {
-    const r=hueBar.getBoundingClientRect();
+area.onmousedown=e=> {
+    const r=area.getBoundingClientRect();
     function move(ev) {
         let x=Math.max(0, Math.min(r.width, ev.clientX-r.left));
-        console.log(r.height);
         
-        let y=Math.max(0,Math.min(r.height,ev.client-r.top));
+        
+        let y=Math.max(0,Math.min(r.height,ev.clientY-r.top));
         dot.style.left=x+"px";
         dot.style.top=y+"px";
-        sat=Math.round(100-(y/r.height)*100);
+        sat=Math.round((x/r.width)*100);
+        light=Math.round(100-(y/r.height)*100);
         updateColor();
     }
     move(e);
