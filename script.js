@@ -19,7 +19,7 @@ const hexBox=document.getElementById("hexBox");
 
 function hslToHex(h, s, l) {
     s/=100;
-    l/100;
+    l/=100;
     const k = n=> (n + h/30) % 12;
     const a = s * Math.min(l, 1-l);
     const f=n=> l - a * Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n),1)));
@@ -29,7 +29,7 @@ function hslToHex(h, s, l) {
 function updateColor() {
     const hex=hslToHex(hue, sat, light);
     hexBox.textContent = hex;
-    area.style.background= `linear-gradient(to top, black, transparent), linear-gradient(to right, hsl(${hue}, 100%, 50%), hsl(${hue}, 100%, 50%))`;
+    area.style.background= `linear-gradient(to top, black, transparent), linear-gradient(to right, hsl(${hue} 100% 50%), hsl(${hue} 100% 50%))`;
 }
 area.onmousedown=e=> {
     const r=area.getBoundingClientRect();
