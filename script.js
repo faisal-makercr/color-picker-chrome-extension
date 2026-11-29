@@ -48,3 +48,15 @@ area.onmousedown=e=> {
     onmousemove=move;
     onmouseup=()=>onmousemove=null
 }
+
+hueBox.onmousedown=e=> {
+    const r=hueBox.getBoundingClientRect();
+    function move(ev) {
+        let x= Math.max(0, Math.min(r.width, ev.clientX-r.left));
+        hue  = Math.round((x/r.width*360));
+        updateColor()
+    }
+    move(e);
+    onmousemove = move;
+    onmouseup= () => onmousemove= null;
+}
