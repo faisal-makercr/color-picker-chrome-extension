@@ -5,13 +5,13 @@ This is a browser Extension which anyone can setup on their browser and use it t
 Many time we are on browser visiting different websites and some of the websites color we like so much that we want it badly at those situation this extension has a really good use and also with that we also have the spectrum tab where anyone can select from the color and it's desired shade and get it's hex code to use or you can also save it and view it later in the saved colors tab.
 
 ## This is how Color_Picker extension looks:-
-![Spectrum page](</Color_Picker/Screenshot 2026-11-29 215145.png>)
+![Spectrum page](<Screenshot 2026-11-29 215145.png>)
 Spectrum page
 
-![Color Picker](</Color_Picker/Screenshot 2026-11-29 215209.png>)
+![Color Picker](<Screenshot 2026-11-29 215209.png>)
 Color Picker Page
 
-![Saved Color hex](</Color_Picker/Screenshot 2026-11-29 215218.png>)
+![Saved Color hex](<Screenshot 2026-11-29 215218.png>)
 Saved Page
 
 ## Color_Picker Extension Github Repository Link:-
