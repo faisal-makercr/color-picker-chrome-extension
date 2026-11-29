@@ -60,3 +60,13 @@ hueBox.onmousedown=e=> {
     onmousemove = move;
     onmouseup= () => onmousemove= null;
 }
+const saveGrid = document.getElementById("savedColors");
+document.getElementById("saveBtn").onclick= ()=> {
+    const hex = hexBox.textContent;
+    const d = document.createElement("div");
+    d.className="color-card";
+    d.style.background=hex;
+    d.textContent=hex;
+    d.onclick= ()=>navigator.clipboard.writeText(hex);
+    saveGrid.appendChild(d);
+}
