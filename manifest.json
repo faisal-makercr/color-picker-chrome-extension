@@ -8,12 +8,16 @@
         "default_popup": "index.html",
         "default_icon": "Color_picker.jpg"
     },
+    "background": {
+        "scripts": ["background.js"],
+        "service_worker":"background.js"
+    },
     "permissions":[
         "storage",
         "scripting",
-        "activeTab"
+        "activeTab",
+        "clipboardWrite"
     ],
-    "host_permissions": ["<all_urls>"],
     "browser_specific_settings": {
         "gecko": {
             "id": "modern-spectrum-color-picker@extension.dev",

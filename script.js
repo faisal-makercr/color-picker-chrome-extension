@@ -71,8 +71,10 @@ document.getElementById("saveBtn").onclick= ()=> {
     saveGrid.appendChild(d);
 }
 
-const api = typeof browser !== "undefined" ? browser : chrome;
-
+const api = browser;
+console.log("Browser API:", api);
+console.log("Tabs API:", api?.tabs);
+console.log("Storage API:", api?.storage);
 (async () => {
     const data = await api.storage.local.get("lastColor");
     if(data.lastColor) {
