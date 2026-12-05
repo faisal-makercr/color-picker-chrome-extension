@@ -70,23 +70,36 @@ document.getElementById("saveBtn").onclick= ()=> {
     d.onclick= ()=>navigator.clipboard.writeText(hex);
     saveGrid.appendChild(d);
 }
-document.getElementById("pickBtn").onclick=async()=> {
-    try {
-        const tool = new EyeDropper();
-        const result = await tool.open();
-        document.getElementById("eyeCode").textContent = result.sRGBHex;
-    }
-    catch(err) {
-        console.log("EyeDropper Unavailable or canceled");
-    }
-};
+
 const api = typeof browser !== "undefined" ? browser : chrome;
-api.storage.local.get("lastPickerColor", (data)=> {
-    if (data.lastPickedColor) {
-        document.getElementById("eyeCode").textContent = data.lastPickedColor;
-    }
+
+api.storage.local.get("lastColor", d=> {
+    if (d.lastColor)
+        document.getElementById("eyeCode").textContent = d.lastColor;
 });
 
 document.getElementById("pickBtn").onclick = async () => {
-    if(window.EyeDropper) {}
+    if(window.EyeDropper) {
+        const res= await new EyeDropper().open().catch(() => null);
+        if (res) document.getElementById("eyeCode").textContent = res.sRGBHex;
+        return;
+    }
+
+    const [tab] = await api.tabs.qeury({active: true, currentWindow: true});
+    const imgUrl = await api.tabscaptureVisibleTab(tab.windowId, {format: "png"});
+
+    await api.scripting.executeScript({
+        target: { tabId: tab.id},
+        args: [imgUrl],
+        func: (url) => {
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+                const c = document.createElement("canvas");
+                c.width = img.width;
+                c.height = img.height;
+                c.getContext("2d").drawImage(img, 0, 0);
+            }
+        }
+    })
 }
