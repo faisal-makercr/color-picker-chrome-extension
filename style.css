@@ -18,9 +18,9 @@ body {
     width: 20.8rem;
     height: 20.6rem;
     background: #1a1a1a;
-    border-radius: hidden;
-    box-shadow: 0 0 2.5px rgba(0, 0, 0,0.5);
+    box-shadow: 0 0 2.5px rgba(0, 0, 0, 0.5);
     border-radius: 1rem;
+    overflow: hidden;
 }
 .header {
     padding: 16px 20px;
@@ -42,8 +42,13 @@ body {
     text-align: center;
     color: #888;
     border-bottom: 3px solid transparent;
+    font-size: 13px;
     font-weight: 600;
     transition: 0.2s;
+}
+.tab.active {
+    color: #fff;
+    border-bottom-color: #007bff;
 }
 .tab:hover {
     color: #ccc;
@@ -62,12 +67,11 @@ body {
     height: 200px;
     border-radius: 12px;
     margin-bottom: 15px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent),
-    linear-gradient(to right, rgb(247, 3, 3), hsl(0, 93%, 42%));
     position: relative;
     cursor: crosshair;
     border: 1px solid #333;
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    touch-action: none;
 }
 .dot {
     width: 14px;
@@ -89,6 +93,7 @@ body {
     cursor: pointer;
     border: 1px solid #333;
     box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+    touch-action: none;
 }
 .btn {
     width: 100%;
@@ -106,6 +111,10 @@ body {
     background: #0094ff;
     box-shadow: 0 0 8px #0095ffbe;
     transform: translateY(-2px);
+}
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 .code-box {
     padding: 12px;
@@ -140,4 +149,12 @@ body {
 .color-card:hover {
     transform: scale(1.05);
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+.pick-heading {
+    text-align: center;
+    margin: 85px 0 30px;
+    font-size: 16px;
+}
+.saved-heading {
+    margin-bottom: 12px;
 }

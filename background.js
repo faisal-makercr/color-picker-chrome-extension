@@ -19,5 +19,21 @@ if(typeof browser !== "undefined") {
             error: error.message
         }));
     });
-    
+}
+else {
+    chrome.runtime.onMessage.addListener(
+        (message, sender, sendResponse)=> {
+            if (message.type !== "COLOR_PICKED") {
+                return;
+            }
+            if (!/^#[0-9a-f]{6}$/i.test(message.hex)){
+                sendResponse({
+                    ok: false,
+                    error: "invalid color"
+                });
+                return;
+            }
+            
+        }
+    )
 }
