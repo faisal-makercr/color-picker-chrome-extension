@@ -73,10 +73,12 @@ document.getElementById("saveBtn").onclick= ()=> {
 
 const api = typeof browser !== "undefined" ? browser : chrome;
 
-api.storage.local.get("lastColor", d=> {
-    if (d.lastColor)
-        document.getElementById("eyeCode").textContent = d.lastColor;
-});
+(async () => {
+    const data = await api.storage.local.get("lastColor");
+    if(data.lastColor) {
+        document.getElementById("eyeCode").textContent = data.lastColor;
+    }
+})();
 
 document.getElementById("pickBtn").onclick = async () => {
     if(window.EyeDropper) {
