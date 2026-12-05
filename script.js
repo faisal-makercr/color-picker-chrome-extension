@@ -1,14 +1,17 @@
+const isFirefox = typeof browser !== "undefined";
+const api = isFirefox ? browser : chrome;
+
 const tabs = document.querySelectorAll(".tab");
 const contents = document.querySelectorAll(".content");
 
-tabs.forEach(t=>{
-    t.onclick = () =>{
-        tabs.forEach(x=>x.classList.remove("active"));
-        contents.forEach(c=>c.classList.remove("active"));
-        t.classList.add("active");
-        document.getElementById("tab"+t.dataset.tab).classList.add("active");
-    }
-})
+tabs.forEach(tab=>{
+    tab.onclick = () =>{
+        tabs.forEach(item=> item.classList.remove("active"));
+        contents.forEach(item=> item.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("tab"+tab.dataset.tab).classList.add("active");
+    };
+});
 
 let hue=0, sat=100, light=50;
 
@@ -27,10 +30,22 @@ function hslToHex(h, s, l) {
 }
 
 function updateColor() {
-    const hex=hslToHex(hue, sat, light);
-    hexBox.textContent = hex;
+    hexBox.textContent = hslToHex(hue, sat, light);
     area.style.background= `linear-gradient(to top, black, transparent), linear-gradient(to right, hsl(${hue} 100% 50%), hsl(${hue} 100% 50%))`;
 }
+
+function updateSpectrum(e) {
+    const rect = area.getBoundingClientRect();
+    const x = Math.max(0,
+        Math.min(rect.height, e.clientY -rect.top)
+    );
+    dot.style.left = x + "px";
+    dot.style.top = y + "px";
+
+    sat = Math.round(100 -y/rect.height * 100);
+    updateColor();
+}
+
 area.onmousedown=e=> {
     const r=area.getBoundingClientRect();
     function move(ev) {
