@@ -80,3 +80,13 @@ document.getElementById("pickBtn").onclick=async()=> {
         console.log("EyeDropper Unavailable or canceled");
     }
 };
+const api = typeof browser !== "undefined" ? browser : chrome;
+api.storage.local.get("lastPickerColor", (data)=> {
+    if (data.lastPickedColor) {
+        document.getElementById("eyeCode").textContent = data.lastPickedColor;
+    }
+});
+
+document.getElementById("pickBtn").onclick = async () => {
+    if(window.EyeDropper) {}
+}

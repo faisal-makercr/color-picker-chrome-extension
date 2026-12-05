@@ -102,7 +102,8 @@ body {
 }
 .btn:hover {
     background: #0094ff;
-    box-shadow: 0 0 8px #0094ff;
+    box-shadow: 0 0 8px #0095ffbe;
+    transform: translateY(-2px);
 }
 .code-box {
     padding: 12px;
