@@ -46,25 +46,46 @@ function updateSpectrum(e) {
     updateColor();
 }
 
-area.onmousedown=e=> {
-    const r=area.getBoundingClientRect();
-    function move(ev) {
-        let x=Math.max(0, Math.min(r.width, ev.clientX-r.left));
-        
-        
-        let y=Math.max(0,Math.min(r.height,ev.clientY-r.top));
-        dot.style.left=x+"px";
-        dot.style.top=y+"px";
-        sat=Math.round((x/r.width)*100);
-        light=Math.round(100-(y/r.height)*100);
-        updateColor();
-    }
-    move(e);
-    onmousemove=move;
-    onmouseup=()=>onmousemove=null
-}
+area.addEventListener("pointerdown", e => {
+    area.setPointerCapture(e.pinterId);
+    const move = event => updateSpectrum(event);
+    const stop = () => {
+        area.removeEventListener("pointermove", move);
+        area.removeEventListener("pinterup", stop);
+        area.removeEventListener("pointercancel", stop);
+    };
+    updateSpectrum(e);
+    area.addEventListener("pointermove", move);
+    area.addEventListener("pointerup", stop);
+    area.addEventListener("pointercancel", stop);
+});
 
-hueBox.onmousedown=e=> {
+function updateHue(e) {
+    const rect = hueBox.getBoundingClientRect();
+    const x = Math.max(
+        0,
+        Math.min(rect.width, e.clientx- rect.left)
+    );
+    hue = Math.round(x / rect.width* 360);
+    updateColor();
+    }
+
+
+hueBox.addEventListener("pointerdown", e=> {
+    hueBox.setPointerCapture(e.pointerId);
+    const move= event => updateHue(event);
+    const stop = () => {
+        hueBox.removeEventListener("pointermove", move);
+        hueBox.removeEventListener("pointerup", stop);
+        hueBox.removeEventListener("pointercancel", stop);
+    };
+    updateHue(e);
+    hueBox.addEventListener("pointermove", move);
+    hueBox.addEventListener("pointeup", stop);
+    hueBox.addEventListener("pointercancel", stop);
+});
+updateColor();
+
     const r=hueBox.getBoundingClientRect();
     function move(ev) {
         let x= Math.max(0, Math.min(r.width, ev.clientX-r.left));
