@@ -81,44 +81,80 @@ const api = typeof browser !== "undefined" ? browser : chrome;
 })();
 
 document.getElementById("pickBtn").onclick = async () => {
-    if(window.EyeDropper) {
-        const res= await new EyeDropper().open().catch(() => null);
-        if (res) document.getElementById("eyeCode").textContent = res.sRGBHex;
-        return;
-    }
-
-    const [tab] = await api.tabs.qeury({active: true, currentWindow: true});
-    const imgUrl = await api.tabscaptureVisibleTab(tab.windowId, {format: "png"});
-
-    await api.scripting.executeScript({
-        target: { tabId: tab.id},
-        args: [imgUrl],
-        func: (url) => {
-            const img = new Image();
-            img.src = url;
-            img.onload = () => {
-                const c = document.createElement("canvas");
-                c.width = img.width;
-                c.height = img.height;
-                c.getContext("2d").drawImage(img, 0, 0);
-
-                document.body.style.cursor = "crosshair";
-                document.onclick = (e) => {
-                    e.preventDefault();
-                    const x = e.clientX * (img.width / window.innerWidth);
-                    const y = e.clientY * (img.height / window.innerHeight);
-                    const [r, g, b] = c.getContext("2d").getImageData(x, y, 1, 1).data;
-                    const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-
-                    Navigator.clipboard.writeText(hex);
-                    (typeof browser !== "undefined" ? browser : chrome).storage.local.set({
-                        lastColor: hex
-                    });
-                    document.body.style.cursor = "";
-                    document.onclick = null;
-                };
-            };
+    try {
+        const [tab] = await api.tabs.query({
+            active: true,
+            currentWindow: true
+        });
+        if(!tab) {
+            throw new Error("No active tab found");
         }
-    });
-    window.close();
+        if (window.EyeDropper) {
+            const result = await new EyeDropper().open();
+            document.getElementById("eyeCode").textcontent = result.sRGBHex;
+            await api.storage.local.set({
+                lastColor: result.sRGBHex
+            });
+            return;
+        }
+
+        const imgUrl = await api.tabs.captureVisibleTab(
+            tab.windowId,
+            {format: "png" }
+        );
+        await api.scripting.executeScript({
+            target: { tabId: tab.id },
+            args: [imgUrl],
+            func: (url) => {
+                typeof browser !== "undefined" ? browser: chrome;
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0);
+                    document.body.style.cursor = "crosshair";
+
+                    const pickColor = async (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+
+                        const x= Math.floor(
+                            e.clientX * (img.width/ window.innerWidth)
+                        );
+                        const y = Math.floor(
+                            e.clientY * (img.height / window.innerHeight)
+                        );
+                        const [r, g, b] =
+                        ctx.getImageData(x, y, 1, 1).data;
+                        const hex= "#" + [r, g, b]
+                        .map(v => v.toString(16).padStart(2, "0"))
+                        .join("");
+
+                        await ext.storage.local.set({
+                            lastColor: hexBox
+                        });
+                        document.body.style.cursor = "";
+                        document.removeEventListener(
+                            "click", pickColor, true
+                        );
+                    };
+                    document.addEventListener(
+                        "click", pickColor, true
+                    );
+                };
+                img.onerror = () => {
+                    document.body.style.cursor = "";
+                };
+                img.src = url;
+            }
+        });
+        window.close();
+    }
+    catch(error) {
+        console.error("Color Picker error:", error);
+        alert("Unable to pick color:"+ error.message);
+    }
 };
