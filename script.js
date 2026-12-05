@@ -99,7 +99,24 @@ document.getElementById("pickBtn").onclick = async () => {
                 c.width = img.width;
                 c.height = img.height;
                 c.getContext("2d").drawImage(img, 0, 0);
-            }
+
+                document.body.style.cursor = "crosshair";
+                document.onclick = (e) => {
+                    e.preventDefault();
+                    const x = e.clientX * (img.width / window.innerWidth);
+                    const y = e.clientY * (img.height / window.innerHeight);
+                    const [r, g, b] = c.getContext("2d").getImageData(x, y, 1, 1).data;
+                    const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+
+                    Navigator.clipboard.writeText(hex);
+                    (typeof browser !== "undefined" ? browser : chrome).storage.local.set({
+                        lastColor: hex
+                    });
+                    document.body.style.cursor = "";
+                    document.onclick = null;
+                };
+            };
         }
-    })
-}
+    });
+    window.close();
+};
