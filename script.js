@@ -86,17 +86,70 @@ hueBox.addEventListener("pointerdown", e=> {
 });
 updateColor();
 
-    const r=hueBox.getBoundingClientRect();
-    function move(ev) {
-        let x= Math.max(0, Math.min(r.width, ev.clientX-r.left));
-        hue  = Math.round((x/r.width*360));
-        updateColor()
-    }
-    move(e);
-    onmousemove = move;
-    onmouseup= () => onmousemove= null;
-}
+
 const saveGrid = document.getElementById("savedColors");
+async function renderSavedColors() {
+    const data = await api.storage.local.get("saveColors");
+    const colors = data.savedColors || [];
+    saveGrid.innerHTML = "";
+    colors.forEach(hex => {
+        const card = document.createElement("div");
+        card.className = "color-card";
+        card.style.background = hex;
+        card.textContent = hex;
+        card.title = "Click to copy" + hex;
+        card.onclikc = () => {
+            navigator.clipboard.writeText(hex);
+        };
+        saveGrid.appendChild(card);
+    });
+}
+
+document.getElementById("saveBtn").onclick = async () => {
+    const hex = hexBox.textContent;
+    const data = await api.storage.local.get("savedColors");
+    const colors = data.savedColors || [];
+    const updatedColors = [
+        hex,
+        ...colors.filter(color => color !== hex)
+    ];
+    await api.storage.local.set({
+        savedColors: updatedColors
+    });
+    renderSavedColors();
+};
+
+async function loadColors() {
+    const data = await api.storage.local.get([
+        "lastColor",
+        "savedColors"
+    ]);
+    document.getElementById("eyeCode").textContent = data.lastColor || "No color selected";
+    renderSavedColors();
+}
+loadColors();
+
+const pickBtn = document.getElementById("pickBtn");
+const eyeCode = document.getElementById("eyeCode");
+pickBtn.onclick = async () => {
+    pickBtn.disabled = true;
+    const showError = error => {
+        console.error(error);
+        alert("Unable to pick color:" + error.message);
+        pickBtn.disable = false;
+    };
+    const savePickedColor = async hex => {
+        await api.storage.local.set ({
+            lastColor: hex
+        });
+        eyeCode.textContent = hex;
+    };
+    const nativePicker = async () => {
+        const result = await new EyeDropper().open();
+        await savePickedColor(result.sRGBHex);
+    };
+    const
+}
 document.getElementById("saveBtn").onclick= ()=> {
     const hex = hexBox.textContent;
     const d = document.createElement("div");
