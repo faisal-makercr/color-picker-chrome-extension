@@ -170,56 +170,63 @@ pickBtn.onclick = async () => {
                 style.textContent = `html, html * {cursor: crosshair !important;}`;
 
                 document.documentElement.appendChild(style);
+                const hint = document.createElement("div");
+                hint.textContent = "Click somewher to pick its color | Esc or right-click to cancel";
+                hint.style.cssText =`
+                position:fixed;
+                top: 16px;
+                left:50%;
+                transform:translateX(-50%);
+                z-index: 2147483647;
+                padding: 10px 16px;
+                background: #222;
+                color: #fff;
+                border-radius: 8px;
+                font: 14px sans-FileSystemWritableFileStream;
+                pointer-events: NamedNodeMap;`;
+
+                document.documentElement.appendChild(hint);
                 const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement("canvas");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
+                let ctx = null;
+                const cleanup = () => {
+                    document.removeEventListener("click, pick, true");
+                    document.removeEventListener("keydown", cancel, true);
+                    document.removeEventListener("contextmenu", cancel, true);
+                    window.removeEventListener("scroll", cleanup, true);
+                    window.removeEventListener("resize", cleanup);
+                    style.remove();
+                    hint.remove();
+                    delete window.colorPickerCleanup;
+                };
+                const cancel = event => {
+                    if(event.type === "keydown" && event.key !== "Escape") 
+                        return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    cleanup();
+                };
 
-                    const ctx = canvas.getContext("2d", {
-                        willReadFrequently: true
-                    });
-                    ctx.drawImage(img, 0, 0);
-                    let picked = false;
-                    const cleanup =() => {
-                        document.removeEventListener(
-                            "click",
-                            pick,
-                            true
-                        );
-                        style.remove();
-                        delete window.colorPickerCleanup;
-                    };
-
-                    window.colorPickerCleanup = cleanup;
                     const pick = async event => {
                         event.preventDefault();
                         event.stopPropagation();
                         event.stopImmediatePropagation();
-                        const x = Math.max(
-                            0,
-                            Math.min(
-                                img.width-1,
-                                Math.floor(
-                                    event.clientX *
-                                    img.width / window.innerWidth
-                                )
-                            )
-                        );
+
+                        const x = Math.max(0, Math.min(img.width-1, Math.floor(event.clientX * img.width / window.innerWidth)));
+                        const y = Math.max(0, Math.min(img.height - 1, Math.floor(event.clientY * img.height / window.innerHeight)));
+
                         const pixel = ctx.getImageData(x, y, 1, 1).data;
                         const hex = "#" + [...pixel.slice(0, 3)]
-                        .map(value =>
-                            value.toString(16).padStart(2, "0")
-                        ).join("");
-                        picked = true;
+                        .map(value => value.toString(16).padStart(2, "0")).join("");
                         cleanup();
-
-                        const result = await ext.runtime.sendMessage({
-                            type: "COLOR_PICKED",
-                            hex: hex
-                        });
+                        let saved = true;
+                        try {
+                            await ext.storage.local.set({lastColor: hex});
+                        }
+                        catch(e){
+                            saved = false;
+                        }     
                         const toast = document.createElement("div");
-                        toast.textContent = result?.ok? "Picked: " + hex: "Could not save color";
+                        toast.textContent = saved? "Picked: " + hex: "Could not save color";
                         toast.style.cssText = `
                         position: fixed;
                         bottom: 20px;
@@ -235,13 +242,24 @@ pickBtn.onclick = async () => {
                         document.documentElement.appendChild(toast);
                         setTimeout(() => toast.remove(), 2000);
                     };
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx = canvas.getContext("2d", {willReadFrequently:true});
+                    window.colorPickerCleanup = cleanup;
+                    document.addEventListener("keydown", cancel, true);
+                    document.addEventListener("contextmenu", cancel, true);
+                    window.addEventListener("scroll", cleanup, true);
+                    window.addEventListener("resize", cleanup);
                     document.addEventListener("click", pick, true);
-                    img.onerror = () => {
-                        style.remove();
-                        console.error("Screenshot could not be loaded.");
-                    };
-                    img.src = imageURL;
-                }
+                };
+                img.onerror = () => {
+                    style.remove();
+                    hint.remove();
+                    console.error("Screenshot could not be loaded.");
+                };
+                img.src = imageURL;
             }
         });
         window.close();
