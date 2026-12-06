@@ -13,45 +13,44 @@ tabs.forEach(tab=>{
     };
 });
 
-let hue=0, sat=100, light=50;
+let hue=0, sat=100, val=50;
 
 const area=document.getElementById("colorArea");
 const dot=document.getElementById("dot");
 const hueBox=document.getElementById("hue");
 const hexBox=document.getElementById("hexBox");
 
-function hslToHex(h, s, l) {
+function hsvToHex(h, s, v) {
     s/=100;
-    l/=100;
-    const k = n=> (n + h/30) % 12;
-    const a = s * Math.min(l, 1-l);
-    const f=n=> l - a * Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n),1)));
-    return "#"+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
+    v/=100;
+    const k = n=> (n + h/60) % 6;
+    const f = n => v- v * s * Math.max(0, Math.min(k(n), 4 -k(n),1));
+    return "#"+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
 }
 
 function updateColor() {
-    hexBox.textContent = hslToHex(hue, sat, light);
-    area.style.background= `linear-gradient(to top, black, transparent), linear-gradient(to right, hsl(${hue} 100% 50%), hsl(${hue} 100% 50%))`;
+    hexBox.textContent = hsvToHex(hue, sat, val);
+    area.style.background= `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hue} 100% 50%))`;
 }
 
 function updateSpectrum(e) {
     const rect = area.getBoundingClientRect();
-    const x = Math.max(0,
-        Math.min(rect.height, e.clientY -rect.top)
-    );
+    const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
     dot.style.left = x + "px";
     dot.style.top = y + "px";
 
-    sat = Math.round(100 -y/rect.height * 100);
+    sat = Math.round(x / rect.width * 100);
+    val == Math.round(100 -y / rect.height * 100);
     updateColor();
 }
 
 area.addEventListener("pointerdown", e => {
-    area.setPointerCapture(e.pinterId);
+    area.setPointerCapture(e.pointerId);
     const move = event => updateSpectrum(event);
     const stop = () => {
         area.removeEventListener("pointermove", move);
-        area.removeEventListener("pinterup", stop);
+        area.removeEventListener("pointerup", stop);
         area.removeEventListener("pointercancel", stop);
     };
     updateSpectrum(e);
@@ -62,10 +61,7 @@ area.addEventListener("pointerdown", e => {
 
 function updateHue(e) {
     const rect = hueBox.getBoundingClientRect();
-    const x = Math.max(
-        0,
-        Math.min(rect.width, e.clientx- rect.left)
-    );
+    const x = Math.max(0, Math.min(rect.width, e.clientX- rect.left));
     hue = Math.round(x / rect.width* 360);
     updateColor();
     }
@@ -81,7 +77,7 @@ hueBox.addEventListener("pointerdown", e=> {
     };
     updateHue(e);
     hueBox.addEventListener("pointermove", move);
-    hueBox.addEventListener("pointeup", stop);
+    hueBox.addEventListener("pointerup", stop);
     hueBox.addEventListener("pointercancel", stop);
 });
 updateColor();
@@ -89,7 +85,7 @@ updateColor();
 
 const saveGrid = document.getElementById("savedColors");
 async function renderSavedColors() {
-    const data = await api.storage.local.get("saveColors");
+    const data = await api.storage.local.get("savedColors");
     const colors = data.savedColors || [];
     saveGrid.innerHTML = "";
     colors.forEach(hex => {
@@ -98,7 +94,7 @@ async function renderSavedColors() {
         card.style.background = hex;
         card.textContent = hex;
         card.title = "Click to copy" + hex;
-        card.onclikc = () => {
+        card.onclick = () => {
             navigator.clipboard.writeText(hex);
         };
         saveGrid.appendChild(card);
@@ -131,12 +127,19 @@ loadColors();
 
 const pickBtn = document.getElementById("pickBtn");
 const eyeCode = document.getElementById("eyeCode");
+
+api.storage.onChanged.addListener((cahnges, areaName) => {
+    if(areaName === "local" && cahnges.lastColor) {
+        eyeCode.textContent = cahnges.lastColor.newValue;
+    }
+});
+
 pickBtn.onclick = async () => {
     pickBtn.disabled = true;
     const showError = error => {
         console.error(error);
         alert("Unable to pick color:" + error.message);
-        pickBtn.disable = false;
+        pickBtn.disabled = false;
     };
     const savePickedColor = async hex => {
         await api.storage.local.set ({
@@ -144,32 +147,27 @@ pickBtn.onclick = async () => {
         });
         eyeCode.textContent = hex;
     };
+
     const nativePicker = async () => {
         const result = await new EyeDropper().open();
         await savePickedColor(result.sRGBHex);
     };
-    const fireforePicker = async () => {
+
+    const firefoxPicker = async () => {
         const [tab] = await api.tabs.query({
             active: true,
             currentWindow: true
         });
-        const screenshot = await api.tabs.captureVisibleTab(
-            tab.windowId,
-            { format: "png"}
-        );
+        const screenshot = await api.tabs.captureVisibleTab(tab.windowId,{ format: "png"});
         await api.scripting.executeScript({
-            target: {tabId: tab, id},
+            target: {tabId: tab.id},
             args: [screenshot],
             func: imageURL => {
-                const ext = typeof browser !== "undefined"
-                ? browser: chrome;
+                const ext = typeof browser !== "undefined"? browser: chrome;
                 const oldPicker = window.colorPickerCleanup;
-                oldPicker?.();
+                oldPicker && oldPicker();
                 const style = document.createElement("style");
-                style.textContent = `
-                html, html * {
-                cursor: crosshair !important;
-                }`;
+                style.textContent = `html, html * {cursor: crosshair !important;}`;
 
                 document.documentElement.appendChild(style);
                 const img = new Image();
@@ -215,108 +213,43 @@ pickBtn.onclick = async () => {
                         ).join("");
                         picked = true;
                         cleanup();
-                    }
-                }
-            }
-        })
-    }
-}
-document.getElementById("saveBtn").onclick= ()=> {
-    const hex = hexBox.textContent;
-    const d = document.createElement("div");
-    d.className="color-card";
-    d.style.background=hex;
-    d.textContent=hex;
-    d.onclick= ()=>navigator.clipboard.writeText(hex);
-    saveGrid.appendChild(d);
-}
 
-const api = browser;
-console.log("Browser API:", api);
-console.log("Tabs API:", api?.tabs);
-console.log("Storage API:", api?.storage);
-(async () => {
-    const data = await api.storage.local.get("lastColor");
-    if(data.lastColor) {
-        document.getElementById("eyeCode").textContent = data.lastColor;
-    }
-})();
-
-document.getElementById("pickBtn").onclick = async () => {
-    try {
-        const [tab] = await api.tabs.query({
-            active: true,
-            currentWindow: true
-        });
-        if(!tab) {
-            throw new Error("No active tab found");
-        }
-        if (window.EyeDropper) {
-            const result = await new EyeDropper().open();
-            document.getElementById("eyeCode").textcontent = result.sRGBHex;
-            await api.storage.local.set({
-                lastColor: result.sRGBHex
-            });
-            return;
-        }
-
-        const imgUrl = await api.tabs.captureVisibleTab(
-            tab.windowId,
-            {format: "png" }
-        );
-        await api.scripting.executeScript({
-            target: { tabId: tab.id },
-            args: [imgUrl],
-            func: (url) => {
-                typeof browser !== "undefined" ? browser: chrome;
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement("canvas");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0);
-                    document.body.style.cursor = "crosshair";
-
-                    const pickColor = async (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        e.stopImmediatePropagation();
-
-                        const x= Math.floor(
-                            e.clientX * (img.width/ window.innerWidth)
-                        );
-                        const y = Math.floor(
-                            e.clientY * (img.height / window.innerHeight)
-                        );
-                        const [r, g, b] =
-                        ctx.getImageData(x, y, 1, 1).data;
-                        const hex= "#" + [r, g, b]
-                        .map(v => v.toString(16).padStart(2, "0"))
-                        .join("");
-
-                        await ext.storage.local.set({
-                            lastColor: hexBox
+                        const result = await ext.runtime.sendMessage({
+                            type: "COLOR_PICKED",
+                            hex: hex
                         });
-                        document.body.style.cursor = "";
-                        document.removeEventListener(
-                            "click", pickColor, true
-                        );
+                        const toast = document.createElement("div");
+                        toast.textContent = result?.ok? "Picked: " + hex: "Could not save color";
+                        toast.style.cssText = `
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        z-index: 2147483647;
+                        padding: 12px 18px;
+                        background: #222;
+                        color: white;
+                        border-radius: 8px;
+                        font: 14px sans-serif;
+                        pointer-events: none;
+                        `;
+                        document.documentElement.appendChild(toast);
+                        setTimeout(() => toast.remove(), 2000);
                     };
-                    document.addEventListener(
-                        "click", pickColor, true
-                    );
-                };
-                img.onerror = () => {
-                    document.body.style.cursor = "";
-                };
-                img.src = url;
+                    document.addEventListener("click", pick, true);
+                    img.onerror = () => {
+                        style.remove();
+                        console.error("Screenshot could not be loaded.");
+                    };
+                    img.src = imageURL;
+                }
             }
         });
         window.close();
-    }
-    catch(error) {
-        console.error("Color Picker error:", error);
-        alert("Unable to pick color:"+ error.message);
-    }
+    };
+    
+    const runPicker = () =>
+        typeof EyeDropper !== "undefined"? nativePicker(): firefoxPicker();
+    runPicker().catch(showError).finally(() => {
+        pickBtn.disabled = false;
+    });
 };
