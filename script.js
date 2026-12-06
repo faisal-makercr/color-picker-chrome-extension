@@ -148,7 +148,78 @@ pickBtn.onclick = async () => {
         const result = await new EyeDropper().open();
         await savePickedColor(result.sRGBHex);
     };
-    const
+    const fireforePicker = async () => {
+        const [tab] = await api.tabs.query({
+            active: true,
+            currentWindow: true
+        });
+        const screenshot = await api.tabs.captureVisibleTab(
+            tab.windowId,
+            { format: "png"}
+        );
+        await api.scripting.executeScript({
+            target: {tabId: tab, id},
+            args: [screenshot],
+            func: imageURL => {
+                const ext = typeof browser !== "undefined"
+                ? browser: chrome;
+                const oldPicker = window.colorPickerCleanup;
+                oldPicker?.();
+                const style = document.createElement("style");
+                style.textContent = `
+                html, html * {
+                cursor: crosshair !important;
+                }`;
+
+                document.documentElement.appendChild(style);
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    const ctx = canvas.getContext("2d", {
+                        willReadFrequently: true
+                    });
+                    ctx.drawImage(img, 0, 0);
+                    let picked = false;
+                    const cleanup =() => {
+                        document.removeEventListener(
+                            "click",
+                            pick,
+                            true
+                        );
+                        style.remove();
+                        delete window.colorPickerCleanup;
+                    };
+
+                    window.colorPickerCleanup = cleanup;
+                    const pick = async event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        event.stopImmediatePropagation();
+                        const x = Math.max(
+                            0,
+                            Math.min(
+                                img.width-1,
+                                Math.floor(
+                                    event.clientX *
+                                    img.width / window.innerWidth
+                                )
+                            )
+                        );
+                        const pixel = ctx.getImageData(x, y, 1, 1).data;
+                        const hex = "#" + [...pixel.slice(0, 3)]
+                        .map(value =>
+                            value.toString(16).padStart(2, "0")
+                        ).join("");
+                        picked = true;
+                        cleanup();
+                    }
+                }
+            }
+        })
+    }
 }
 document.getElementById("saveBtn").onclick= ()=> {
     const hex = hexBox.textContent;
