@@ -206,53 +206,54 @@ pickBtn.onclick = async () => {
                     cleanup();
                 };
 
-                    const pick = async event => {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        event.stopImmediatePropagation();
+                const pick = async event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
 
-                        const x = Math.max(0, Math.min(img.width-1, Math.floor(event.clientX * img.width / window.innerWidth)));
-                        const y = Math.max(0, Math.min(img.height - 1, Math.floor(event.clientY * img.height / window.innerHeight)));
+                    const x = Math.max(0, Math.min(img.width-1, Math.floor(event.clientX * img.width / window.innerWidth)));
+                    const y = Math.max(0, Math.min(img.height - 1, Math.floor(event.clientY * img.height / window.innerHeight)));
 
-                        const pixel = ctx.getImageData(x, y, 1, 1).data;
-                        const hex = "#" + [...pixel.slice(0, 3)]
-                        .map(value => value.toString(16).padStart(2, "0")).join("");
-                        cleanup();
-                        let saved = true;
-                        try {
-                            await ext.storage.local.set({lastColor: hex});
-                        }
-                        catch(e){
+                    const pixel = ctx.getImageData(x, y, 1, 1).data;
+                    const hex = "#" + [...pixel.slice(0, 3)]
+                    .map(value => value.toString(16).padStart(2, "0")).join("");
+                    cleanup();
+                    let saved = true;
+                    try {
+                        await ext.storage.local.set({lastColor: hex});
+                    }
+                    catch(e){
                             saved = false;
-                        }     
-                        const toast = document.createElement("div");
-                        toast.textContent = saved? "Picked: " + hex: "Could not save color";
-                        toast.style.cssText = `
-                        position: fixed;
-                        bottom: 20px;
-                        right: 20px;
-                        z-index: 2147483647;
-                        padding: 12px 18px;
-                        background: #222;
-                        color: white;
-                        border-radius: 8px;
-                        font: 14px sans-serif;
-                        pointer-events: none;
-                        `;
-                        document.documentElement.appendChild(toast);
-                        setTimeout(() => toast.remove(), 2000);
-                    };
-                    img.onload = () => {
-                        const canvas = document.createElement("canvas");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx = canvas.getContext("2d", {willReadFrequently:true});
-                    window.colorPickerCleanup = cleanup;
-                    document.addEventListener("keydown", cancel, true);
-                    document.addEventListener("contextmenu", cancel, true);
-                    window.addEventListener("scroll", cleanup, true);
-                    window.addEventListener("resize", cleanup);
-                    document.addEventListener("click", pick, true);
+                    }     
+                    const toast = document.createElement("div");
+                    toast.textContent = saved? "Picked: " + hex: "Could not save color";
+                    toast.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 2147483647;
+                    padding: 12px 18px;
+                    background: #222;
+                    color: white;
+                    border-radius: 8px;
+                    font: 14px sans-serif;
+                    pointer-events: none;
+                    `;
+                    document.documentElement.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2000);
+                };
+                img.onload = () => {
+                     const canvas = document.createElement("canvas");
+                     canvas.width = img.width;
+                     canvas.height = img.height;
+                     ctx = canvas.getContext("2d", {willReadFrequently:true});
+                     ctx.drawImage(img, 0, 0);
+                     window.colorPickerCleanup = cleanup;
+                     document.addEventListener("keydown", cancel, true);
+                     document.addEventListener("contextmenu", cancel, true);
+                     window.addEventListener("scroll", cleanup, true);
+                     window.addEventListener("resize", cleanup);
+                     document.addEventListener("click", pick, true);
                 };
                 img.onerror = () => {
                     style.remove();
