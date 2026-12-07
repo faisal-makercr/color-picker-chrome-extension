@@ -223,25 +223,28 @@ pickBtn.onclick = async () => {
                     .map(value => value.toString(16).padStart(2, "0")).join("");
                     alert("Final Hex: "+hex);
                     cleanup();
-                    const toast = document.createElement("div");
-                    toast.innerHTML =`
-                    <div style="font-size: 13px; color: #aaa; margin-bottom: 8px;">
-                    Color has been picked
-                    </div>
-                    <div style="display:flex; align-items:center; gap: 12px;">
-                    <div style="
-                    width: 38px;
-                    height:38px;
-                    background: ${hex};
-                    border-radius:8px;
-                    border:1px solid #555;">
-                    </div>
-                    <span style="font-size:20px;
-                    font-weight:700;
-                    letter-spacing:1px;">
-                    ${hex.toUpperCase()}</span>
-                    </div>`;
-                    toast.style.cssText = `
+                const toast = document.createElement("div");
+                const heading = document.createElement("div");
+                heading.textContent = "Color Picked";
+                heading.style.cssText="font-size:12px;color:#aaa; margin-bottom:10px;";
+                const row = document.createElement("div");
+                row.style.cssText = "display.:flex;align-items:center;gap:12px;";
+                const preview = document.createElement("div");
+                preview.style.cssText =`
+                width:40px;
+                height:40px;
+                border-radius:8px;
+                border:1px solid $555;
+                `;
+                preview.style.backgroundColor = hex;
+                const code= document.createElement("span");
+                code.textContent = hex.toUpperCase();
+                code.style.cssText = "font-size:21px;font-weight:bold;";
+                row.appendChild(preview);
+                row.appendChild(code);
+                toast.appendChild(heading);
+                toast.appendChild(row);
+                toast.style.cssText = `
                          position: fixed;
                          bottom: 20px;
                          right: 20px;
@@ -255,11 +258,11 @@ pickBtn.onclick = async () => {
                          pointer-events: none;
                          animation: fadeIn 0.25s ease;
                     `;
-                    document.documentElement.appendChild(toast);
-                    setTimeout(() => toast.remove(), 2000);
+                document.documentElement.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
                 };
                 img.onload = () => {
-                    hint.textContent = "Screenshot loaded! Click a color now.";
+                    hint.textContent = "Screenshot loaded! Click a color now. for canceling refresh the page";
                      const canvas = document.createElement("canvas");
                      canvas.width = img.width;
                      canvas.height = img.height;

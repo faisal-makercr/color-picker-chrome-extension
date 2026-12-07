@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Modern Spectrum color picker",
-    "version": "1.0",
+    "version": "1.1",
     "description": "A modern dark color picker with eyedropper support",
     "action": {
         "default_title": "Color Picker",
@@ -21,7 +21,7 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "modern-spectrum-color-picker@extension.dev",
-            "strict_min_version": "126.0",
+            "strict_min_version": "140.0",
             "data_collection_permissions": {
                 "required": ["none"]
             }
