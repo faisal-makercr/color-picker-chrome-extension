@@ -126,10 +126,9 @@ const pickBtn = document.getElementById("pickBtn");
 const eyeCode = document.getElementById("eyeCode");
 
 api.storage.onChanged.addListener((changes, areaName) => {
-    if(areaName === "local" && changes.lastColor) {
-        eyeCode.textContent = changes.lastColor.newValue || "No color selected";
-    }
-});
+    (areaName === "local" && changes.lastColor) &&
+        (eyeCode.textContent = changes.lastColor.newValue || "No color selected");
+    });
 
 pickBtn.onclick = async () => {
     pickBtn.disabled = true;
@@ -203,11 +202,11 @@ pickBtn.onclick = async () => {
                     });
                 };
                 const cancel = event => {
-                    if(event.type === "keydown" && event.key !== "Escape") 
-                        return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    cleanup();
+                    (event.type !== "keydown" || event.key !== "Escape") && 
+                    (event.preventDefault(),
+                     event.stopPropagation(),
+                    cleanup()
+                );
                 };
 
                 const pick = async event => {
